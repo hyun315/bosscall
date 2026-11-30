@@ -52,10 +52,26 @@ const BLOCKED = new RegExp(
   "i",
 );
 
+/** 검색엔진 로봇 — 공식 주소가 아닌 곳으로 오면 공식 주소로 보낸다 */
+const SEARCH_BOT = /Googlebot|Google-InspectionTool|Yeti|Bingbot|Daumoa|DuckDuckBot/i;
+const OFFICIAL_HOST = "www.bosscallapp.com";
+
 export function middleware(req: NextRequest) {
   const ua = req.headers.get("user-agent") ?? "";
   if (!ua || BLOCKED.test(ua)) {
     return new NextResponse("Forbidden", { status: 403 });
+  }
+  const host = (req.headers.get("host") ?? "").toLowerCase();
+  if (host && host !== OFFICIAL_HOST && !host.startsWith("localhost")) {
+    // 옛 주소(bosscall-ten.vercel.app)·배포별 주소는 검색 결과에서 빼고 공식 주소 하나만 남긴다.
+    // 실제 사용자는 그대로 쓰게 두고(홈 화면 앱·알림 유지), 검색 로봇만 공식 주소로 영구 이동시킨다.
+    if (SEARCH_BOT.test(ua)) {
+      const url = new URL(req.nextUrl.pathname + req.nextUrl.search, `https://${OFFICIAL_HOST}`);
+      return NextResponse.redirect(url, 301);
+    }
+    const res = NextResponse.next();
+    res.headers.set("X-Robots-Tag", "noindex");
+    return res;
   }
   return NextResponse.next();
 }
