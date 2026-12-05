@@ -20,6 +20,7 @@ import {
 import { trackClient } from "@/services/client/api";
 import { useI18n } from "@/i18n/client";
 import { IconFlag, IconPin } from "@/components/brand/Icons";
+import { HaninLogo } from "@/components/ads/HaninLogo";
 
 /**
  * 광고 칸 — 사장님·가족 화면 전용. 기사 계정에는 아무것도 그리지 않는다.
@@ -130,23 +131,37 @@ export function AdSlot({
   );
 }
 
-/** 광고주 배너 — 네이비 바탕, 큰 숫자, 카테고리 칩, 흰 버튼 */
+/** 광고주 배너 — 네이비 바탕(또는 광고주 색), 큰 숫자, 카테고리 칩, 흰 버튼 */
 export function BannerCard({ ad, slot, onClick }: { ad: HouseAd; slot: AdSlotId; onClick: () => void }) {
   const { t, locale } = useI18n();
+  const th = ad.theme;
   return (
     <a
       href={adLink(ad.url, slot)}
       target="_blank"
       rel="noopener sponsored"
       onClick={onClick}
-      className="group relative block overflow-hidden rounded-card bg-navy px-5 pb-5 pt-4 text-white shadow-modal active:scale-[0.99]"
+      className={`group relative block overflow-hidden rounded-card px-5 pb-5 pt-4 text-white shadow-modal active:scale-[0.99] ${th ? "" : "bg-navy"}`}
+      style={th ? { backgroundColor: th.bg } : undefined}
     >
       {/* 배경 장식 */}
-      <span aria-hidden className="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full bg-action/40 blur-2xl" />
-      <span aria-hidden className="pointer-events-none absolute -bottom-16 -left-8 h-36 w-36 rounded-full bg-brand-teal/25 blur-2xl" />
-      <span aria-hidden className="pointer-events-none absolute right-4 top-10 select-none text-[64px] leading-none opacity-90 drop-shadow-lg">
-        {ad.icon}
-      </span>
+      <span
+        aria-hidden
+        className={`pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full blur-2xl ${th ? "" : "bg-action/40"}`}
+        style={th ? { backgroundColor: th.glowA } : undefined}
+      />
+      <span
+        aria-hidden
+        className={`pointer-events-none absolute -bottom-16 -left-8 h-36 w-36 rounded-full blur-2xl ${th ? "" : "bg-brand-teal/25"}`}
+        style={th ? { backgroundColor: th.glowB } : undefined}
+      />
+      {ad.logo === "hanin" ? (
+        <HaninLogo className="pointer-events-none absolute right-4 top-9 h-[60px] w-[72px] drop-shadow-lg" />
+      ) : (
+        <span aria-hidden className="pointer-events-none absolute right-4 top-10 select-none text-[64px] leading-none opacity-90 drop-shadow-lg">
+          {ad.icon}
+        </span>
+      )}
 
       <span className="relative flex items-center gap-2 text-xs text-white/70">
         <span className="rounded-md bg-white/15 px-1.5 py-0.5 font-semibold text-white">{t("ad.label")}</span>
@@ -154,9 +169,14 @@ export function BannerCard({ ad, slot, onClick }: { ad: HouseAd; slot: AdSlotId;
       </span>
 
       {ad.stat && (
-        <span className="relative mt-3 block text-[13px] font-semibold tracking-wide text-brand-teal">{ad.stat[locale]}</span>
+        <span
+          className={`relative mt-3 block text-[13px] font-semibold tracking-wide ${th ? "" : "text-brand-teal"}`}
+          style={th ? { color: th.accent } : undefined}
+        >
+          {ad.stat[locale]}
+        </span>
       )}
-      <span className="relative mt-1 block max-w-[78%] text-[19px] font-extrabold leading-snug [text-wrap:balance]">
+      <span className="relative mt-1 block max-w-[78%] text-[19px] font-extrabold leading-snug break-keep [text-wrap:balance]">
         {ad.title[locale]}
       </span>
 
@@ -171,8 +191,11 @@ export function BannerCard({ ad, slot, onClick }: { ad: HouseAd; slot: AdSlotId;
       )}
 
       <span className="relative mt-4 flex items-center justify-between gap-3">
-        <span className="min-w-0 text-xs text-white/60">{ad.body[locale]}</span>
-        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-4 py-2 text-sm font-bold text-navy transition group-hover:translate-x-0.5">
+        <span className="min-w-0 break-keep text-xs text-white/60">{ad.body[locale]}</span>
+        <span
+          className={`inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-4 py-2 text-sm font-bold transition group-hover:translate-x-0.5 ${th ? "" : "text-navy"}`}
+          style={th ? { color: th.button } : undefined}
+        >
           {ad.cta[locale]} →
         </span>
       </span>

@@ -318,8 +318,12 @@ export interface HouseAd {
   body: Tri;
   cta: Tri;
   url: string;
-  /** 칸 아이콘 (이모지 한 글자) */
+  /** 칸 아이콘 (이모지 한 글자) — logo 가 있으면 logo 를 대신 그림 */
   icon: string;
+  /** 광고주 로고 (그림 부품 이름). 지금은 한인업소록만 */
+  logo?: "hanin";
+  /** 광고주 브랜드 색. 없으면 BossCall 남색 배너 */
+  theme?: { bg: string; accent: string; glowA: string; glowB: string; button: string };
   /** 크게 보여줄 숫자 한 줄 (예: 약 300곳) */
   stat?: Tri;
   /** 카테고리 칩 */
@@ -338,22 +342,25 @@ const HANIN_DIRECTORY: HouseAd = {
   kind: "ad",
   id: "hanin-jakarta",
   icon: "📒",
+  logo: "hanin",
+  // 업소록 CI (2026-12): 진한 초록 바탕 + 주황
+  theme: { bg: "#12291D", accent: "#E3A04A", glowA: "rgba(199,122,23,0.45)", glowB: "rgba(85,184,165,0.22)", button: "#12291D" },
   sponsor: { ko: "자카르타 한인업소록", id: "Direktori Korea Jakarta", en: "Jakarta Korean Directory" },
   title: {
-    ko: "도착한 곳 근처 한식당·병원, 한 번에 찾기",
-    id: "Cari restoran Korea & klinik terdekat",
-    en: "Find Korean restaurants & clinics nearby",
+    ko: "한식당·병원·마트, 찾으면 바로 기사 호출",
+    id: "Cari restoran, klinik & toko Korea — lalu panggil sopir",
+    en: "Find Korean restaurants, clinics & marts — then call your driver",
   },
   body: {
-    ko: "전화번호와 구글 지도를 바로 엽니다.",
-    id: "Telepon dan Google Maps langsung dari daftar.",
-    en: "Call or open Google Maps right from the list.",
+    ko: "전화·지도 바로 열기, [기사] 단추로 호출",
+    id: "Telepon, Google Maps, atau tombol [Sopir] ke tempat itu",
+    en: "Call, open Maps, or tap [Driver] to go there",
   },
-  stat: { ko: "한인 업소 약 300곳", id: "±300 usaha Korea", en: "~300 Korean businesses" },
+  stat: { ko: "한인 업소 450여 곳", id: "450+ usaha Korea", en: "450+ Korean businesses" },
   chips: [
     { icon: "🍜", label: { ko: "식당·카페", id: "Restoran", en: "Food" } },
     { icon: "🏥", label: { ko: "병원·치과", id: "Klinik", en: "Clinics" } },
-    { icon: "📚", label: { ko: "학원", id: "Kursus", en: "Academies" } },
+    { icon: "🛒", label: { ko: "마트", id: "Toko", en: "Marts" } },
     { icon: "💇", label: { ko: "뷰티", id: "Salon", en: "Beauty" } },
   ],
   cta: { ko: "업소록 열기", id: "Buka direktori", en: "Open directory" },
