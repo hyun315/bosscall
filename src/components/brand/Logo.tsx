@@ -1,21 +1,24 @@
 /**
- * BossCall 공식 로고 — 공통 부품. 원본: public/brand/editable/*.editable.svg (ChatGPT 확정본, 텍스트 편집용)
- * 배포용은 워드마크를 Inter Bold 외곽선으로 바꾼 것 (모양·비율·색 동일, 2026-11-04 승인).
- * 형태·비율·색을 바꾸지 말 것. 어두운 배경에서는 워드마크만 흰색 (심볼은 그대로).
+ * BossCall 공식 로고 — 공통 부품. 2026-12 CI: 위치 핀 + B + 탭 물결.
+ * 원본(생성기): scripts/brand/gen_brand.py — 모양을 바꾸려면 거기서 고치고 다시 실행.
+ * 워드마크는 Inter Bold 외곽선. 형태·비율·색을 여기서 따로 바꾸지 말 것.
+ * 어두운 배경에서는 워드마크만 흰색 (심볼은 그대로).
  *
  * variant: "horizontal"(심볼+워드마크) | "symbol"(심볼만) | "vertical"(심볼 위, 워드마크 아래)
  * tone: "auto"(휴대폰 다크 모드를 따름) | "light"(밝은 배경용) | "dark"(어두운 배경용)
  */
 
-// 심볼 — 원본 좌표 그대로 (가로형 원본에서 translate(36,28) 안쪽)
+// 심볼 — 생성기 좌표(가로 100 × 세로 122)를 1.9배 해서 (61,24)에 놓음. 가운데 x=156.
 const SYMBOL = (
-  <>
-    <circle cx="112" cy="66" r="39" fill="#1479C9" />
-    <path d="M38 222 C38 166 68 128 112 128 C155 128 184 157 191 202 C195 229 179 251 153 251 L79 251 C54 251 38 240 38 222Z" fill="#1479C9" />
-    <circle cx="204" cy="105" r="34" fill="#55B8A5" />
-    <path d="M150 235 C154 184 174 151 211 151 C249 151 274 183 274 222 C274 241 260 253 241 253 L174 253 C157 253 148 246 150 235Z" fill="#55B8A5" />
-    <path d="M139 165 C163 153 190 154 210 169 C192 178 178 193 170 213 C163 193 153 178 139 165Z" fill="#FFFFFF" opacity="0.92" />
-  </>
+  <g transform="translate(61,24) scale(1.9)">
+    <g fill="none" stroke="#55B8A5" strokeWidth="5.5" strokeLinecap="round">
+      <path d="M59.63 99.10A23 6.5 0 1 1 40.37 99.10" />
+      <path d="M64.26 92.74A43 13 0 1 1 35.74 92.74" />
+    </g>
+    <path d="M50 100L22.45 61.93A34 34 0 1 1 77.55 61.93Z" fill="#1479C9" />
+    <circle cx="50" cy="42" r="22" fill="#FFFFFF" />
+    <path d="M41.03 54.5V29.5H50.94Q53.7 29.5 55.53 30.33Q57.37 31.16 58.28 32.6Q59.2 34.05 59.2 35.93Q59.2 37.4 58.61 38.5Q58.02 39.6 57.01 40.3Q55.99 40.99 54.7 41.3V41.55Q56.11 41.6 57.36 42.34Q58.61 43.09 59.39 44.42Q60.17 45.76 60.17 47.6Q60.17 49.58 59.2 51.14Q58.23 52.7 56.32 53.6Q54.42 54.5 51.58 54.5ZM46.15 50.29H50.57Q52.82 50.29 53.86 49.42Q54.9 48.54 54.9 47.12Q54.9 46.06 54.39 45.25Q53.88 44.43 52.94 43.97Q52 43.51 50.71 43.51H46.15ZM46.15 40H50.19Q51.28 40 52.15 39.61Q53.02 39.21 53.52 38.48Q54.01 37.76 54.01 36.75Q54.01 35.39 53.05 34.53Q52.08 33.68 50.29 33.68H46.15Z" fill="#1479C9" />
+  </g>
 );
 
 // 워드마크 "BossCall" — Inter Bold 174px, letter-spacing -8, 기준선 (365,232) 의 외곽선
@@ -41,24 +44,24 @@ export function Logo({
   const word = <path d={WORDMARK} fill="currentColor" />;
   if (variant === "symbol") {
     return (
-      <svg viewBox="30 21 252 240" className={className} role="img" aria-label={title}>
+      <svg viewBox="59 29 194 234" className={className} role="img" aria-label={title}>
         {SYMBOL}
       </svg>
     );
   }
   if (variant === "vertical") {
-    // 심볼(1.15배)을 가운데 위에, 워드마크를 아래에 — public/brand/bosscall-logo-vertical.svg 와 같은 배치
+    // 심볼(1.4배)을 가운데 위에, 워드마크를 아래에
     return (
       <svg viewBox="0 0 783 560" className={`${WORD_CLASS[tone]} ${className}`} role="img" aria-label={title}>
-        <g transform="translate(211.9,29.0) scale(1.15)">{SYMBOL}</g>
+        <g transform="translate(173.1,-34.6) scale(1.4)">{SYMBOL}</g>
         <g transform="translate(-316.5,266.2)">{word}</g>
       </svg>
     );
   }
   return (
-    <svg viewBox="0 0 1200 360" className={`${WORD_CLASS[tone]} ${className}`} role="img" aria-label={title}>
-      <g transform="translate(36,28)">{SYMBOL}</g>
-      {word}
+    <svg viewBox="0 0 821 360" className={`${WORD_CLASS[tone]} ${className}`} role="img" aria-label={title}>
+      <g transform="translate(-29,28)">{SYMBOL}</g>
+      <g transform="translate(-29.3,42.6) scale(0.78)">{word}</g>
     </svg>
   );
 }
