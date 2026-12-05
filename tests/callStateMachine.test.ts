@@ -113,3 +113,13 @@ test("타임스탬프 필드: accepted/completed/cancelled/endedAt", () => {
   assert.deepEqual(timestampFieldsFor("TIMEOUT", NOW), { updatedAt: NOW, endedAt: NOW });
   assert.deepEqual(timestampFieldsFor("TRIP_STARTED", NOW), { updatedAt: NOW, tripStartedAt: NOW });
 });
+
+test("수락 취소(RETRACT): 수락 후 2분 안에 배정된 기사만, 그 뒤에는 불가", () => {
+  const accepted = (at: number) => call("ON_THE_WAY", { acceptedAt: at });
+  const ok = evaluateTransition(accepted(NOW - 60_000), "RETRACT", driver, NOW);
+  assert.equal(ok.ok, true);
+  if (ok.ok) assert.equal(ok.to, "DECLINED");
+  assert.equal(evaluateTransition(accepted(NOW - 3 * 60_000), "RETRACT", driver, NOW).ok, false);
+  assert.equal(evaluateTransition(accepted(NOW - 60_000), "RETRACT", owner, NOW).ok, false);
+  assert.equal(evaluateTransition(call("ARRIVED", { acceptedAt: NOW - 1000 }), "RETRACT", driver, NOW).ok, false);
+});

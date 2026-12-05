@@ -59,8 +59,19 @@ export const removeMember = (groupId: string, uid: string) =>
 export const createCall = (groupId: string, driverId: string, pickup: PlaceInput, destination: PlaceInput) =>
   api<{ callId: string }>("/api/calls", { body: { groupId, driverId, pickup, destination } });
 
-export const transitionCall = (groupId: string, callId: string, action: CallAction, fix?: ActualFix | null) =>
-  api<{ status: string }>(`/api/calls/${callId}/transition`, { body: { groupId, action, fix: fix ?? null } });
+export const transitionCall = (
+  groupId: string,
+  callId: string,
+  action: CallAction,
+  fix?: ActualFix | null,
+  delayMin: 0 | 10 = 0,
+) => api<{ status: string }>(`/api/calls/${callId}/transition`, { body: { groupId, action, fix: fix ?? null, delayMin } });
+
+/** 기사 바로가기 링크 — 발급·재발급(이전 링크 무효) / 해제 */
+export const issueDriverLink = (groupId: string, driverId: string) =>
+  api<{ url: string }>(`/api/drivers/${driverId}/link`, { body: { groupId } });
+export const revokeDriverLink = (groupId: string, driverId: string) =>
+  api(`/api/drivers/${driverId}/link?groupId=${encodeURIComponent(groupId)}`, { method: "DELETE" });
 
 /** 기사: "호출이 취소되었습니다" 확인 */
 export const ackCancelledCall = (groupId: string, callId: string) =>

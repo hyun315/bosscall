@@ -3,6 +3,7 @@ import { SITE_URL } from "@/lib/site";
 
 /** 로그인 뒤 화면·API — 검색 로봇에게도 열지 않는다 */
 const PRIVATE = [
+  "/d/",
   "/api/",
   "/home",
   "/calls",

@@ -18,6 +18,7 @@ import { useReadySession } from "@/hooks/useSession";
 import { DriverLocationMap } from "@/components/driver/DriverLocationMap";
 import { OwnerClockButton } from "@/components/driver/OwnerClockButton";
 import { ClockInReminderCard } from "@/components/driver/ClockInReminderCard";
+import { DriverQuickLinkCard } from "@/components/driver/DriverQuickLinkCard";
 import { DRIVER_STATUS_LABEL, toWhatsAppNumber } from "@/lib/format";
 import { isOwner } from "@/lib/permissions";
 import { formatTime, startOfDay, startOfMonth } from "@/lib/time";
@@ -197,7 +198,7 @@ export default function DriverDetailPage() {
             </div>
           ))}
 
-        {tab === "info" && <DriverInfo driver={driver} groupId={groupId} groupName={group.name} canEdit={isOwner(role) && !driver.removedAt} />}
+        {tab === "info" && <DriverInfo driver={driver} groupId={groupId} groupName={group.name} tz={tz} canEdit={isOwner(role) && !driver.removedAt} />}
       </main>
     </>
   );
@@ -212,7 +213,19 @@ function Row({ label, value }: { label: string; value: ReactNode }) {
   );
 }
 
-function DriverInfo({ driver, groupId, groupName, canEdit }: { driver: DriverDoc; groupId: string; groupName: string; canEdit: boolean }) {
+function DriverInfo({
+  driver,
+  groupId,
+  groupName,
+  tz,
+  canEdit,
+}: {
+  driver: DriverDoc;
+  groupId: string;
+  groupName: string;
+  tz: string;
+  canEdit: boolean;
+}) {
   const toast = useToast();
   const { t } = useI18n();
   const [name, setName] = useState(driver.displayName);
@@ -279,6 +292,8 @@ function DriverInfo({ driver, groupId, groupName, canEdit }: { driver: DriverDoc
           </Button>
         )}
       </div>
+
+      {canEdit && <DriverQuickLinkCard groupId={groupId} driver={driver} tz={tz} />}
 
       {canEdit && (
         <div className="card space-y-3 p-4">

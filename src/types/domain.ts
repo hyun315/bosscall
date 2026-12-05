@@ -114,8 +114,18 @@ export interface DriverDoc {
   removedAt?: number | null;
   /** 출근 깜빡 알림 — 이 요일·시각이 지나도 출근 전이면 기사에게 하루 한 번 알림 (null = 끔) */
   clockInReminder?: { time: string; days: number[] } | null;
+  /** 바로가기 링크(로그인 없이 연결) 발급 시각 — 없거나 null 이면 링크 없음 */
+  quickLinkAt?: number | null;
   createdAt: number;
   updatedAt: number;
+}
+
+/** 기사 바로가기 링크 원본 — groups/{groupId}/driverLinks/{driverId} (사장님만 읽기) */
+export interface DriverLinkDoc {
+  driverId: string;
+  token: string;
+  createdAt: number;
+  createdBy: string;
 }
 
 /**
@@ -268,6 +278,8 @@ export interface CallDoc {
   expiresAt: number;
   receivedAt: number | null;
   acceptedAt: number | null;
+  /** 기사가 「10분 후 출발」로 수락한 경우 출발 예정 시각 */
+  departPlannedAt?: number | null;
   completedAt: number | null;
   cancelledAt: number | null;
   endedAt: number | null;

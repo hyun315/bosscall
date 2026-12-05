@@ -8,6 +8,7 @@ import { writeAudit } from "@/lib/server/audit";
 import { badRequest, conflict, forbidden, notFound } from "@/lib/server/http";
 import { PLAN_LIMITS } from "@/lib/permissions";
 import type { DriverDoc, GroupDoc, InviteDoc, MemberDoc, UserDoc } from "@/types/domain";
+import { revokeDriverLink } from "@/services/server/driverLinks";
 
 const INVITE_TTL_MS = 7 * 24 * 3600 * 1000;
 
@@ -183,6 +184,7 @@ export async function updateDriver(
 export async function removeDriver(groupId: string, driverId: string, actorId: string): Promise<void> {
   const db = adminDb();
   const driverRef = db.doc(`groups/${groupId}/drivers/${driverId}`);
+  let removedUid: string | null = null;
   await db.runTransaction(async (tx) => {
     // ── 읽기
     const [dSnap, activeSnap] = await Promise.all([
@@ -200,6 +202,7 @@ export async function removeDriver(groupId: string, driverId: string, actorId: s
         (["CALLING", "RECEIVED"].includes(c.status) && c.expiresAt > now),
       );
     if (busy) throw conflict("err.driverBusyRemove", "DRIVER_BUSY");
+    removedUid = driver.userId;
     const memberRef = driver.userId ? db.doc(`groups/${groupId}/members/${driver.userId}`) : null;
     const userRef = driver.userId ? db.doc(`users/${driver.userId}`) : null;
     const [mSnap, uSnap] = await Promise.all([
@@ -240,6 +243,8 @@ export async function removeDriver(groupId: string, driverId: string, actorId: s
       tx,
     );
   });
+  // 바로가기 링크도 함께 무효화
+  await revokeDriverLink(groupId, driverId, actorId, removedUid).catch(() => undefined);
 }
 
 /* ───────────────────────── Invites ───────────────────────── */
@@ -403,6 +408,7 @@ export async function removeMember(groupId: string, targetUid: string, actorId: 
   const db = adminDb();
   const memberRef = db.doc(`groups/${groupId}/members/${targetUid}`);
   const userRef = db.doc(`users/${targetUid}`);
+  let unlinkedDriverId: string | null = null;
   await db.runTransaction(async (tx) => {
     // ── 읽기
     const [mSnap, uSnap] = await Promise.all([tx.get(memberRef), tx.get(userRef)]);
@@ -418,6 +424,7 @@ export async function removeMember(groupId: string, targetUid: string, actorId: 
         driverRef = ref;
         driver = d.data() as DriverDoc;
         if (driver.status === "BUSY") throw conflict("err.driverBusyUnlink", "DRIVER_BUSY");
+        unlinkedDriverId = driver.id;
       }
     }
     const now = Date.now();
@@ -455,4 +462,6 @@ export async function removeMember(groupId: string, targetUid: string, actorId: 
       tx,
     );
   });
+  // 기사 연결 해제 → 바로가기 링크도 무효화 (링크로 다시 들어오지 못하게)
+  if (unlinkedDriverId) await revokeDriverLink(groupId, unlinkedDriverId, actorId, targetUid).catch(() => undefined);
 }

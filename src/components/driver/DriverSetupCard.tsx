@@ -44,9 +44,10 @@ export function DriverSetupCard({ groupId }: { groupId: string }) {
 
   if (standalone === null || push === null) return null;
 
-  // 홈 화면 앱이 아니면 1단계 — 기존 설치 안내(아이폰 순서·안드로이드 Chrome 안내 포함)를 그대로 쓴다.
-  // (브라우저에서 이미 알림을 켠 안드로이드는 넘어간다)
-  const needInstall = !standalone && push !== "granted";
+  // 홈 화면 추가는 알림이 홈 화면 앱에서만 되는 아이폰에서만 필수 (2026-12 변경).
+  // 안드로이드는 브라우저(Chrome)에서도 알림을 받으므로 바로 2단계(알림 켜기)로 — 홈 화면 추가는
+  // 큰 사이렌 알람을 원할 때의 선택 사항이다 (홈 화면 추가 = 소리 동의 정책은 그대로).
+  const needInstall = !standalone && push === "needs-install";
   const step = needInstall ? 1 : push !== "granted" ? 2 : !tested ? 3 : 0;
   if (step === 0) return null;
 

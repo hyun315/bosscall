@@ -15,7 +15,7 @@ import { LocationCard } from "@/components/location/LocationCard";
 import { lim, ob, useLiveDoc, useLiveQuery } from "@/hooks/useLive";
 import { useSearchParam } from "@/hooks/useSearchParam";
 import { useReadySession } from "@/hooks/useSession";
-import { TRANSITIONS, isPending, isTerminal, type CallAction } from "@/lib/callStateMachine";
+import { RETRACT_WINDOW_MS, TRANSITIONS, isPending, isTerminal, type CallAction } from "@/lib/callStateMachine";
 import { CALL_STATUS_LABEL, googleMapsDirectionsUrl, shortPlace, toWhatsAppNumber } from "@/lib/format";
 import { formatTime } from "@/lib/time";
 import { transitionCall, updateMe } from "@/services/client/actions";
@@ -23,7 +23,9 @@ import { quickFix } from "@/services/client/places";
 import { silenceCall, unsilenceCall } from "@/services/client/alarm";
 import { coordsGone } from "@/lib/tripData";
 import { ClientApiError, errorMessage } from "@/services/client/api";
-import type { CallDoc, CallEventDoc, CallStatus, DriverDoc, MemberDoc } from "@/types/domain";
+import type { CallDoc, CallEventDoc, CallStatus, DriverDoc, DriverLinkDoc, MemberDoc } from "@/types/domain";
+import { driverLinkUrl, driverWaHref } from "@/components/driver/DriverQuickLinkCard";
+import { translate } from "@/i18n/index";
 import { useI18n } from "@/i18n/client";
 import type { MsgKey } from "@/i18n/index";
 import { IconAlarm, IconBan, IconCar, IconCheck, IconFlag, IconInfo, IconNavigate, IconPin } from "@/components/brand/Icons";
@@ -79,7 +81,12 @@ function CallView({ callId }: { callId: string }) {
   const driverDoc = useLiveDoc<DriverDoc>(call ? `groups/${groupId}/drivers/${call.driverId}` : null);
   const callerDoc = useLiveDoc<MemberDoc>(call ? `groups/${groupId}/members/${call.callerId}` : null);
   // 초 단위 카운트다운은 응답 대기 중에만 — 그 외에는 화면을 매초 다시 그리지 않는다
-  const now = useNow(call && isPending(call.status) ? 1000 : 30000);
+  // 수락 직후 2분(수락 취소 가능 시간)도 초 단위로 센다
+  const inRetractWindow =
+    !!call?.acceptedAt && ["ACCEPTED", "ON_THE_WAY"].includes(call.status) && Date.now() - call.acceptedAt < RETRACT_WINDOW_MS;
+  const now = useNow(call && (isPending(call.status) || inRetractWindow) ? 1000 : 30000);
+  // 사장님: 기사 바로가기 링크가 있으면 WA 메시지에 그 링크를 넣는다 (규칙상 사장님만 읽을 수 있음)
+  const driverLink = useLiveDoc<DriverLinkDoc>(role === "OWNER" && call ? `groups/${groupId}/driverLinks/${call.driverId}` : null).data;
 
   const [busyAction, setBusyAction] = useState<CallAction | null>(null);
   const [confirm, setConfirm] = useState<CallAction | null>(null);
@@ -88,7 +95,7 @@ function CallView({ callId }: { callId: string }) {
 
   const isAssignedDriver = role === "DRIVER" && call?.driverId === member.driverId;
 
-  const run = async (action: CallAction, opts: { silent?: boolean } = {}) => {
+  const run = async (action: CallAction, opts: { silent?: boolean; delayMin?: 0 | 10 } = {}) => {
     // 자동 처리(전달됨·시간 초과)는 버튼을 잠그지 않는다 — 기사가 곧바로 수락할 수 있게
     if (!opts.silent) setBusyAction(action);
     // 기사가 수락·거절을 누르면 서버 응답을 기다리지 않고 알람을 바로 끈다
@@ -100,7 +107,7 @@ function CallView({ callId }: { callId: string }) {
     try {
       // 탑승 시작·운행 완료: 실제 출발·도착 지점 (위치 권한이 이미 있을 때만)
       const fix = isAssignedDriver && (action === "START_TRIP" || action === "COMPLETE") ? await quickFix() : null;
-      await transitionCall(groupId, callId, action, fix);
+      await transitionCall(groupId, callId, action, fix, opts.delayMin ?? 0);
       setConfirm(null);
     } catch (e) {
       // 이미 다른 사람이 처리한 경우(상태 불일치)는 화면이 실시간으로 갱신되므로 조용히 넘어간다
@@ -172,17 +179,36 @@ function CallView({ callId }: { callId: string }) {
             callerPhone={callerPhone}
             seconds={seconds}
             busyAction={busyAction}
-            onAction={(a) => {
+            now={now}
+            onAction={(a, delayMin) => {
               // 거절: 확인 창을 띄우는 순간 소리부터 끈다 (돌아가기를 누르면 다시 울림)
               if (a === "DECLINE") silenceCall(callId);
               if (a === "DECLINE" || a === "COMPLETE") setConfirm(a);
               // 전달됨 전에 수락해도 서버가 전달됨 → 수락 순서를 한 번에 기록한다
-              else void run(a).catch(() => undefined);
+              else void run(a, { delayMin }).catch(() => undefined);
             }}
           />
         ) : (
           <>
-            <OwnerPanel call={call} seconds={seconds} driverPhone={driverPhone} viewerIsCaller={call.callerId === uid} />
+            <OwnerPanel
+              call={call}
+              seconds={seconds}
+              driverPhone={driverPhone}
+              viewerIsCaller={call.callerId === uid}
+              tz={tz}
+              waHref={
+                driverDoc.data
+                  ? driverWaHref(driverDoc.data, [
+                      translate("id", "call.waNotify", {
+                        name: call.driverName,
+                        caller: call.callerName,
+                        pickup: shortPlace(call.pickupName, call.pickupAddress),
+                      }),
+                      driverLink ? driverLinkUrl(driverLink.token) : `${window.location.origin}/calls/${call.id}`,
+                    ])
+                  : null
+              }
+            />
             {/* 수락~운행 중: 기사님이 어디쯤인지 */}
             {driverDoc.data && ["ACCEPTED", "ON_THE_WAY", "ARRIVED", "TRIP_STARTED"].includes(call.status) && (
               <DriverLocationMap groupId={groupId} driver={driverDoc.data} height={200} />
@@ -312,11 +338,16 @@ function OwnerPanel({
   seconds,
   driverPhone,
   viewerIsCaller,
+  tz,
+  waHref,
 }: {
   call: CallDoc;
   seconds: number;
   driverPhone: string | null;
   viewerIsCaller: boolean;
+  tz: string;
+  /** 기사에게 WA로 호출 알리기 (사장님 휴대폰의 WhatsApp을 여는 것 — 비용 없음) */
+  waHref: string | null;
 }) {
   const router = useRouter();
   const { t } = useI18n();
@@ -343,6 +374,17 @@ function OwnerPanel({
         </p>
         <p className="mt-1 text-sm tabular-nums text-ink-faint">{t("call.waitingSeconds", { s: seconds })}</p>
         <CallProgress status={call.status} className="mt-6 w-full" />
+        {waHref && (
+          <a
+            href={waHref}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-6 inline-flex min-h-[52px] w-full items-center justify-center rounded-btn bg-[#0E7A52] px-4 font-semibold text-white active:brightness-95"
+          >
+            {t("qlink.sendWa")}
+          </a>
+        )}
+        {waHref && <p className="mt-2 text-xs text-ink-faint">{t("call.waNotifyHint")}</p>}
       </div>
     );
   }
@@ -360,6 +402,11 @@ function OwnerPanel({
       <div className="card p-6">
         <p className="text-sm font-bold text-success">✓ {t(CALL_STATUS_LABEL[call.status].key)}</p>
         <p className="mt-2 whitespace-pre-line text-xl font-bold leading-snug text-ink">{headline[call.status]}</p>
+        {call.departPlannedAt && call.status === "ON_THE_WAY" && call.departPlannedAt > Date.now() - 60_000 && (
+          <p className="mt-1 text-[15px] font-semibold text-ink-sub">
+            {t("call.departPlanned", { time: formatTime(call.departPlannedAt, tz) })}
+          </p>
+        )}
         <CallProgress status={call.status} className="mt-5" />
         {driverPhone && (
           <div className="mt-5 grid grid-cols-2 gap-3">
@@ -447,13 +494,15 @@ function DriverPanel({
   callerPhone,
   seconds,
   busyAction,
+  now,
   onAction,
 }: {
   call: CallDoc;
   callerPhone: string | null;
   seconds: number;
   busyAction: CallAction | null;
-  onAction: (a: CallAction) => void;
+  now: number;
+  onAction: (a: CallAction, delayMin?: 0 | 10) => void;
 }) {
   const router = useRouter();
   const { t } = useI18n();
@@ -483,6 +532,15 @@ function DriverPanel({
             onClick={() => onAction("ACCEPT")}
           >
             ✓ {t("call.accept")}
+          </Button>
+          <Button
+            variant="secondary"
+            size="lg"
+            block
+            disabled={busyAction !== null}
+            onClick={() => onAction("ACCEPT", 10)}
+          >
+            {t("call.acceptLater")}
           </Button>
           <Button
             variant="secondary"
@@ -523,6 +581,10 @@ function DriverPanel({
     TRIP_STARTED: { action: "COMPLETE", label: t("call.complete") },
   };
   const step = next[call.status];
+  const retractLeft =
+    call.acceptedAt && (call.status === "ACCEPTED" || call.status === "ON_THE_WAY")
+      ? Math.ceil((RETRACT_WINDOW_MS - (now - call.acceptedAt)) / 1000)
+      : 0;
   return (
     <div className="space-y-4">
       <NotificationBanner tone="success">
@@ -548,6 +610,11 @@ function DriverPanel({
           onClick={() => onAction(step.action)}
         >
           {step.label}
+        </Button>
+      )}
+      {retractLeft > 0 && (
+        <Button variant="ghost" size="md" block disabled={busyAction !== null} onClick={() => onAction("RETRACT")}>
+          {t("call.retract", { s: retractLeft })}
         </Button>
       )}
       {callerPhone && (

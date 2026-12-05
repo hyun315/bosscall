@@ -214,7 +214,7 @@ export async function transitionCall(
   /** 기사 기기 GPS — 탑승 시작·운행 완료 때만 저장 (실제 출발·도착 지점, 자체 데이터) */
   fix: ActualFix | null = null,
   /** 새 호출을 만들면서 지난 호출을 정리하는 시간 초과 — 기사에게 '놓친 호출' 알람을 따로 울리지 않는다 */
-  opts: { quietTimeout?: boolean } = {},
+  opts: { quietTimeout?: boolean; /** 「10분 후 출발」 수락 */ delayMin?: number } = {},
 ): Promise<{ status: CallStatus }> {
   const db = adminDb();
   const callRef = db.doc(`groups/${groupId}/calls/${callId}`);
@@ -268,6 +268,7 @@ export async function transitionCall(
     const fixOk = fix !== null && actor.role === "DRIVER" && actor.driverId === call.driverId && acceptableFix(fix, now);
     if (fixOk && r.to === "TRIP_STARTED") fields.actualPickup = fix;
     if (fixOk && r.to === "COMPLETED") fields.actualDropoff = fix;
+    if (action === "ACCEPT" && opts.delayMin && opts.delayMin > 0) fields.departPlannedAt = now + opts.delayMin * 60_000;
     // 기사가 아닌 사람이 취소 → 기사가 [확인]할 때까지 기사 앱에서 알람
     if (r.to === "CANCELLED" && actor.role !== "DRIVER") fields.cancelAlertFor = call.driverId;
     // 응답 시간이 지남(놓친 호출) → 기사가 [확인]할 때까지 알람

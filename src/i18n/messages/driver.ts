@@ -373,4 +373,36 @@ export const driverMsgs = {
     id: "Setelah diputus, sopir tidak bisa menerima panggilan lagi. Riwayat tetap tersimpan.",
     en: "The driver won't receive calls anymore. Records are kept.",
   },
+  // ── 바로가기 링크 (로그인·설치 없이 연결)
+  "qlink.title": { ko: "기사 바로가기 링크", id: "Tautan cepat sopir", en: "Driver quick link" },
+  "qlink.hint": {
+    ko: "구글 로그인·앱 설치 없이 이 링크 하나로 기사님 휴대폰이 연결됩니다. 링크가 새면 [새 링크]로 바꾸세요.",
+    id: "Tanpa login Google atau instal aplikasi — cukup buka tautan ini di HP sopir.",
+    en: "No Google sign-in or install — the driver just opens this link. If it leaks, make a new one.",
+  },
+  "qlink.make": { ko: "바로가기 링크 만들기", id: "Buat tautan cepat", en: "Create quick link" },
+  "qlink.active": { ko: "링크 사용 중 · {time} 발급", id: "Tautan aktif · dibuat {time}", en: "Link active · issued {time}" },
+  "qlink.sendWa": { ko: "WA로 보내기", id: "Kirim via WA", en: "Send via WA" },
+  "qlink.copy": { ko: "복사", id: "Salin", en: "Copy" },
+  "qlink.reissue": { ko: "새 링크", id: "Tautan baru", en: "New link" },
+  "qlink.revoke": { ko: "링크 해제", id: "Nonaktifkan tautan", en: "Revoke link" },
+  "qlink.revokeConfirm": {
+    ko: "링크를 해제할까요? 이 링크로 연결된 휴대폰은 1시간 안에 연결이 끊깁니다.",
+    id: "Nonaktifkan tautan? HP yang memakai tautan ini akan terputus dalam 1 jam.",
+    en: "Revoke this link? Phones using it will be disconnected within an hour.",
+  },
+  "qlink.reissued": { ko: "새 링크를 만들었습니다. 이전 링크는 더 이상 쓸 수 없습니다.", id: "Tautan baru dibuat. Tautan lama tidak berlaku.", en: "New link created. The old link no longer works." },
+  "qlink.revoked": { ko: "링크를 해제했습니다.", id: "Tautan dinonaktifkan.", en: "Link revoked." },
+  "qlink.waMsg": {
+    ko: "{name}님, 보스콜 기사 화면 링크입니다. 눌러서 열어 두세요 (로그인·설치 필요 없음).",
+    id: "Pak {name}, ini tautan BossCall untuk sopir. Buka saja, tidak perlu login atau instal aplikasi.",
+    en: "{name}, here is your BossCall driver link. Just open it — no sign-in or install needed.",
+  },
+  "qlink.opening": { ko: "연결하는 중…", id: "Menghubungkan…", en: "Connecting…" },
+  "qlink.failTitle": { ko: "연결하지 못했습니다", id: "Tidak bisa terhubung", en: "Couldn't connect" },
+  "qlink.homeTip": {
+    ko: "호출 알람을 크게 받으려면 홈 화면에 추가하세요 (선택).",
+    id: "Agar alarm panggilan berbunyi keras, tambahkan ke layar utama (opsional).",
+    en: "For a loud call alarm, add it to your home screen (optional).",
+  },
 } satisfies Record<string, Tri>;

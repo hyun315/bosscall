@@ -65,6 +65,11 @@ service cloud.firestore {
         allow read: if isMember(gid);
         allow write: if false;
       }
+      // 기사 바로가기 링크 원본: 관리자만 (WA로 다시 보내기용). 쓰기는 서버만.
+      match /driverLinks/{driverId} {
+        allow read: if isOwner(gid);
+        allow write: if false;
+      }
       match /auditLogs/{id} {
         allow read: if isOwner(gid);
         allow write: if false;

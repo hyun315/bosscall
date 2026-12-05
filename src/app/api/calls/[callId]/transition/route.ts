@@ -19,7 +19,7 @@ export const POST = routeWithParams<{ callId: string }>(async (req, params) => {
     userId: member.userId,
     role: member.role,
     driverId: member.driverId,
-  }, optionalFix(body.fix));
+  }, optionalFix(body.fix), { delayMin: body.delayMin === 10 ? 10 : 0 });
 });
 
 export const maxDuration = 60;

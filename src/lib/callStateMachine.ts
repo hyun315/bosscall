@@ -25,6 +25,8 @@ export const CALL_ACTIONS = [
   "ARRIVE",
   "START_TRIP",
   "COMPLETE",
+  /** 기사가 실수로 수락했을 때 — 수락 후 2분 안에만 되돌릴 수 있다 (결과는 거절과 같음) */
+  "RETRACT",
 ] as const;
 export type CallAction = (typeof CALL_ACTIONS)[number];
 
@@ -47,7 +49,11 @@ export const TRANSITIONS: Readonly<Record<CallAction, TransitionRule>> = {
   ARRIVE: { from: ["ON_THE_WAY"], to: "ARRIVED", actor: "ASSIGNED_DRIVER" },
   START_TRIP: { from: ["ARRIVED"], to: "TRIP_STARTED", actor: "ASSIGNED_DRIVER" },
   COMPLETE: { from: ["TRIP_STARTED"], to: "COMPLETED", actor: "ASSIGNED_DRIVER" },
+  RETRACT: { from: ["ACCEPTED", "ON_THE_WAY"], to: "DECLINED", actor: "ASSIGNED_DRIVER" },
 };
+
+/** 수락 취소(RETRACT)가 가능한 시간 */
+export const RETRACT_WINDOW_MS = 2 * 60_000;
 
 /** 기사 응답을 기다리는 상태 */
 export const PENDING_STATUSES: readonly CallStatus[] = ["CREATED", "CALLING", "RECEIVED"];
@@ -76,6 +82,7 @@ export interface TransitionCallView {
   driverId: string;
   callerId: string;
   expiresAt: number;
+  acceptedAt?: number | null;
 }
 
 export type TransitionErrorCode =
@@ -125,6 +132,10 @@ export function evaluateTransition(
         return { ok: false, code: "NOT_EXPIRED", messageKey: "err.call.notExpired" };
       }
       break;
+  }
+
+  if (action === "RETRACT" && (!call.acceptedAt || now - call.acceptedAt > RETRACT_WINDOW_MS)) {
+    return { ok: false, code: "INVALID_STATE", messageKey: "err.call.retractExpired" };
   }
 
   return { ok: true, from: call.status, to: rule.to };

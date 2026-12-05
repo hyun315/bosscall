@@ -110,6 +110,19 @@ export const callMsgs = {
   "call.respondWithin": { ko: "{s}초 안에 응답해주세요", id: "Jawab dalam {s} detik", en: "Respond within {s}s" },
   "call.accept": { ko: "호출 수락", id: "Terima panggilan", en: "Accept call" },
   "call.decline": { ko: "지금은 어려워요", id: "Tidak bisa sekarang", en: "Can't right now" },
+  "call.waNotify": {
+    ko: "{name}님, {caller}님 호출입니다. 픽업: {pickup}. 열기:",
+    id: "Pak {name}, ada panggilan dari {caller}. Jemput: {pickup}. Buka:",
+    en: "{name}, {caller} is calling. Pickup: {pickup}. Open:",
+  },
+  "call.waNotifyHint": {
+    ko: "알림을 못 볼 때를 대비해 사장님 WhatsApp으로 기사님께 보냅니다 (무료).",
+    id: "Kirim lewat WhatsApp Anda jika sopir tidak melihat notifikasi (gratis).",
+    en: "Sends from your own WhatsApp in case the driver misses the notification (free).",
+  },
+  "call.acceptLater": { ko: "10분 후 출발", id: "Berangkat 10 menit lagi", en: "Leave in 10 min" },
+  "call.retract": { ko: "실수로 눌렀어요 (수락 취소 · {s}초)", id: "Salah tekan (batalkan · {s} dtk)", en: "Tapped by mistake (undo · {s}s)" },
+  "call.departPlanned": { ko: "{time} 출발 예정", id: "Berangkat sekitar {time}", en: "Leaving around {time}" },
   "cancelAlert.title": { ko: "호출이 취소되었습니다", id: "Panggilan dibatalkan", en: "The call was cancelled" },
   "cancelAlert.body": {
     ko: "{caller}님이 호출을 취소했습니다.",
