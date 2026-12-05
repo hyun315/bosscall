@@ -348,8 +348,8 @@ const HANIN_DIRECTORY: HouseAd = {
   sponsor: { ko: "자카르타 한인업소록", id: "Direktori Korea Jakarta", en: "Jakarta Korean Directory" },
   title: {
     ko: "한식당·병원·마트, 찾으면 바로 기사 호출",
-    id: "Cari restoran, klinik & toko Korea — lalu panggil sopir",
-    en: "Find Korean restaurants, clinics & marts — then call your driver",
+    id: "Cari tempat Korea, lalu panggil sopir",
+    en: "Find Korean spots, then call your driver",
   },
   body: {
     ko: "전화·지도 바로 열기, [기사] 단추로 호출",
