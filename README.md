@@ -380,7 +380,7 @@ npm run typecheck
 
 ## 26. 브랜드 리뉴얼 (2026-11-04)
 
-- **로고** `public/brand/`: 가로형(밝은/어두운 바탕), 세로형, 심볼만, 앱 아이콘. 배포용 SVG는 글자를 Inter Bold 외곽선으로 바꿨고, 고칠 수 있는 글자형 원본은 `public/brand/editable/`. 화면에서는 공통 컴포넌트 `components/brand/Logo.tsx`(horizontal·symbol·vertical × auto·light·dark)만 씁니다. 모양·비율·색은 바꾸지 않습니다.
+- **로고** (※ 심볼은 28장에서 핀 + B 로 교체) `public/brand/`: 가로형(밝은/어두운 바탕), 세로형, 심볼만, 앱 아이콘. 배포용 SVG는 글자를 Inter Bold 외곽선으로 바꿨고, 고칠 수 있는 글자형 원본은 `public/brand/editable/`. 화면에서는 공통 컴포넌트 `components/brand/Logo.tsx`(horizontal·symbol·vertical × auto·light·dark)만 씁니다. 모양·비율·색은 바꾸지 않습니다.
 - **PWA 아이콘** `public/icons/` 새로 생성 (192·512·maskable·apple-touch·badge·favicon). 이미 홈 화면에 추가한 휴대폰은 다시 추가해야 새 아이콘으로 바뀔 수 있습니다.
 - **색** — 브랜드 색과 화면용(UI) 색을 나눴습니다. 브랜드: blue #1479C9 · navy #102A43 · teal #55B8A5 · gray #F4F7FA. UI 변수는 `globals.css`(밝은/다크), WCAG AA(글자 4.5:1, 큰 글자·아이콘·테두리 3:1) 기준으로 계산. 기능 표시(근무 중 등)는 진한 teal #167C70, Soft Teal은 장식에만. 링크 글자 `text-link`, 흰 글자 바탕은 `success-solid`·`danger-solid`. WhatsApp 단추 #0E7A52.
 - **아이콘** — 앱 화면의 이모지를 선 아이콘(`components/brand/Icons.tsx`)으로 통일. 푸시 알림 제목과 설명서·안내장 그림의 이모지는 그대로.
@@ -406,7 +406,7 @@ npm run typecheck
 
 한계: 링크가 유출되면 누구나 그 기사 화면에 들어올 수 있음 → 「새 링크」로 교체. 사장님이 자기 휴대폰에서 기사 링크를 열면 그 휴대폰이 기사 계정으로 바뀜(테스트는 다른 휴대폰·시크릿 창에서).
 
-## 27. CI 교체 — 핀 + B + 탭 물결 (2026-12-06)
+## 28. CI 교체 — 핀 + B + 탭 물결 (2026-12-06)
 
 - 새 심볼: 파란 위치 핀 안에 흰 원과 B, 핀 아래 청록 물결 두 겹("내가 있는 곳에서 한 번 누르면"). 색은 26번 브랜드 색 그대로.
 - **원본은 생성기** `scripts/brand/gen_brand.py` — 로고 SVG·PNG(`public/brand/`)와 아이콘(`public/icons/`: 192·512·maskable·apple-touch·favicon·badge)을 한 번에 다시 만듭니다. 예전 `public/brand/editable/`은 지웠습니다.
