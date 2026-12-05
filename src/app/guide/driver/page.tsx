@@ -25,20 +25,20 @@ export default function DriverGuidePage() {
 
       <div className="mx-auto max-w-md space-y-7 px-5 pt-6 print:max-w-none print:space-y-4 print:px-8 print:pt-4">
         <section className="space-y-5 print:grid print:grid-cols-2 print:gap-x-6 print:gap-y-4 print:space-y-0">
-          <Step n={1} title="Daftar">
-            Buka link undangan dari Bapak/Ibu di WhatsApp, lalu tekan <Btn>Lanjut dengan Google</Btn>.
+          <Step n={1} title="Buka link">
+            Buka link BossCall dari Bapak/Ibu di WhatsApp — <b>langsung masuk</b>. Tidak perlu login Google, tidak perlu instal.
+            Link ini khusus untuk Anda, jangan dibagikan.
           </Step>
 
-          <Step n={2} title="Pasang di layar utama">
-            <b>Android:</b> di Chrome ketuk <b>⋮</b> (kanan atas) › <b>Instal aplikasi</b> atau <b>Tambahkan ke Layar utama</b>.
+          <Step n={2} title="Layar utama (iPhone wajib)">
+            <b>iPhone:</b> di Safari ketuk <b>Bagikan</b> › <b>Tambah ke Layar Utama</b>, lalu selalu buka dari ikon (notifikasi hanya
+            jalan dari ikon).
             <br />
-            <b>iPhone:</b> di Safari ketuk tombol <b>Bagikan</b> › <b>Tambah ke Layar Utama</b>.
-            <br />
-            Setelah itu <b>selalu buka BossCall dari ikon</b> di layar utama.
+            <b>Android:</b> boleh dilewati. Jika ingin alarm berbunyi keras seperti sirene: Chrome <b>⋮</b> › <b>Instal aplikasi</b>.
           </Step>
 
           <Step n={3} title="Ikuti kartu “Siapkan HP” (WAJIB)" warn>
-            Buka BossCall dari ikon. Di beranda ada kartu <b>Siapkan HP 1/3</b>:
+            Buka BossCall. Di beranda ada kartu <b>Siapkan HP</b>:
             <br />
             <Btn tone="green">🔔 Nyalakan notifikasi</Btn> → pilih <b>Izinkan</b> → <Btn tone="green">🔊 Kirim tes bunyi</Btn> → matikan layar →
             jika berbunyi tekan <Btn tone="green">Ya, berbunyi ✓</Btn>
@@ -67,6 +67,9 @@ export default function DriverGuidePage() {
               Tidak bisa sekarang
             </span>
           </div>
+          <p className="mt-2 text-sm text-ink print:text-[12px]">
+            Perlu waktu sebentar? <Btn>Berangkat 10 menit lagi</Btn>. Salah tekan? Dalam 2 menit tekan <Btn>Salah tekan (batalkan)</Btn>.
+          </p>
           <p className="mt-3 text-sm text-ink print:mt-2 print:text-[12px]">
             Setelah menerima, langsung berangkat. Lalu tekan sesuai urutan:
           </p>

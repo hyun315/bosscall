@@ -34,11 +34,11 @@ const STEPS: Array<{ title: string; body: ReactNode }> = [
     ),
   },
   {
-    title: "기사님 초대",
+    title: "기사님 연결",
     body: (
       <>
-        가입 직후 화면(나중에는 <Chip>기사</Chip> 탭 → 기사님)에서 <Chip>기사 초대 링크 만들기</Chip> → <Chip>공유 / 복사</Chip> →
-        왓츠앱. 인도네시아어 안내와 기사용 설명서 링크가 함께 갑니다.
+        <Chip>기사</Chip> 탭 → 기사님 → <Chip>바로가기 링크 만들기</Chip> → <Chip>WA로 보내기</Chip>. 기사님은 링크를 열기만 하면
+        끝 — 구글 로그인·앱 설치가 필요 없습니다.
       </>
     ),
   },
@@ -47,7 +47,7 @@ const STEPS: Array<{ title: string; body: ReactNode }> = [
     body: (
       <>
         홈 <Chip tone="blue">기사 호출</Chip> → 픽업 위치 → 목적지 → 확인 화면에서 <Chip tone="blue">🚗 기사 호출</Chip>. 기사님이
-        수락하면 바로 출발하고, 알림이 옵니다.
+        수락하면 바로 출발하고, 알림이 옵니다. 기사님이 알림을 못 보는 것 같으면 대기 화면의 <Chip>WA로 보내기</Chip>(무료).
       </>
     ),
   },
@@ -146,7 +146,7 @@ export default function OwnerGuidePage() {
         <section className="rounded-card bg-action-soft p-5 ring-1 ring-action/20 print:hidden">
           <h2 className="text-lg font-bold text-ink">기사님께 안내 보내기</h2>
           <p className="mt-1 text-sm leading-relaxed text-ink-sub">
-            기사님이 해야 할 일(홈 화면 추가 · 알림 허용 · 출근 · 호출 받기)을 인도네시아어로 정리한 안내입니다.
+            기사님이 해야 할 일(링크 열기 · 알림 허용 · 출근 · 호출 받기)을 인도네시아어로 정리한 안내입니다.
           </p>
           <a
             href={`https://wa.me/?text=${encodeURIComponent(waText)}`}

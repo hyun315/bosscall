@@ -161,37 +161,39 @@ function sections(t: T): ManualSection[] {
       id: "daftar",
       icon: "✍️",
       title: t("Daftar", "가입하기"),
-      lead: t("Bapak/Ibu mengirim link undangan lewat WhatsApp.", "사장님이 왓츠앱으로 초대 링크를 보내 줍니다."),
+      lead: t(
+        "Bapak/Ibu mengirim link BossCall lewat WhatsApp. Tidak perlu login Google.",
+        "사장님이 왓츠앱으로 BossCall 링크를 보내 줍니다. 구글 로그인이 필요 없어요.",
+      ),
       steps: {
         ios: [
-          <>{t("Buka link undangan di WhatsApp", "왓츠앱에서 초대 링크 열기")}</>,
+          <>{t("Buka link BossCall di WhatsApp", "왓츠앱에서 BossCall 링크 열기")}</>,
           <>
             {t("Jika terbuka di dalam WhatsApp, tekan", "왓츠앱 안에서 열렸다면")} <B>⋯</B> → <B>{t("Buka di Safari", "Safari로 열기")}</B>
           </>,
-          <>
-            <B>{t("Lanjut dengan Google", "Google로 계속")}</B> → {t("pilih akun Google Anda", "구글 계정 고르기")}
-          </>,
+          <>{t("Langsung masuk ke layar sopir — selesai", "바로 기사 화면이 열리면 끝")}</>,
         ],
         android: [
-          <>{t("Buka link undangan di WhatsApp", "왓츠앱에서 초대 링크 열기")}</>,
+          <>{t("Buka link BossCall di WhatsApp", "왓츠앱에서 BossCall 링크 열기")}</>,
           <>
             {t("Jika terbuka di dalam WhatsApp, tekan", "왓츠앱 안에서 열렸다면")} <B>⋮</B> → <B>{t("Buka di Chrome", "Chrome으로 열기")}</B>
           </>,
-          <>
-            <B>{t("Lanjut dengan Google", "Google로 계속")}</B> → {t("pilih akun Google Anda", "구글 계정 고르기")}
-          </>,
+          <>{t("Langsung masuk ke layar sopir — selesai", "바로 기사 화면이 열리면 끝")}</>,
         ],
       },
       tip: t(
-        <>Belum punya akun Google? Minta tolong Bapak/Ibu, atau buat di HP: Pengaturan › Google › Tambah akun.</>,
-        <>구글 계정이 없으면 휴대폰 설정 › Google › 계정 추가에서 만들 수 있어요.</>,
+        <>Link ini khusus untuk Anda — jangan dibagikan ke orang lain. Jika link tidak berlaku, minta link baru ke Bapak/Ibu.</>,
+        <>이 링크는 기사님 전용이라 다른 사람에게 보내면 안 돼요. 링크가 안 되면 사장님께 새 링크를 받으세요.</>,
       ),
     },
     {
       id: "pasang",
       icon: "📲",
       title: t("Pasang di layar utama", "홈 화면에 추가"),
-      lead: t("Supaya BossCall jadi seperti aplikasi dan bisa berbunyi.", "앱처럼 쓰고, 알림이 오게 하려면 꼭 해야 합니다."),
+      lead: t(
+        "iPhone: WAJIB (notifikasi hanya jalan dari ikon). Android: boleh dilewati — pasang jika ingin alarm berbunyi keras seperti sirene.",
+        "아이폰: 꼭 해야 해요(아이콘으로 열어야 알림이 옵니다). 안드로이드: 건너뛰어도 돼요 — 사이렌처럼 크게 울리게 하려면 추가하세요.",
+      ),
       steps: {
         ios: [
           <>
@@ -243,7 +245,7 @@ function sections(t: T): ManualSection[] {
       ),
       warn: true,
       steps: [
-        <>{t("Buka BossCall dari ikon. Di beranda ada kartu “Siapkan HP”", "홈 화면 아이콘으로 BossCall을 열면 '휴대폰 준비' 카드가 있습니다")}</>,
+        <>{t("Buka BossCall (iPhone: dari ikon). Di beranda ada kartu “Siapkan HP”", "BossCall을 열면(아이폰은 홈 화면 아이콘으로) '휴대폰 준비' 카드가 있습니다")}</>,
         <>
           <B tone="green">🔔 {t("Nyalakan notifikasi", "알림 켜기")}</B> → <B>{t("Izinkan", "허용")}</B>
         </>,
@@ -312,6 +314,12 @@ function sections(t: T): ManualSection[] {
           {t("atau", "또는")} <B>{t("Tidak bisa sekarang", "지금은 어려워요")}</B>
         </>,
         <>{t("Setelah menerima, langsung berangkat", "수락하면 바로 출발합니다")}</>,
+        <>
+          {t("Perlu waktu sebentar? Tekan", "조금 뒤에 출발하려면")} <B>{t("Berangkat 10 menit lagi", "10분 후 출발")}</B>
+        </>,
+        <>
+          {t("Salah tekan? Dalam 2 menit tekan", "실수로 눌렀다면 2분 안에")} <B>{t("Salah tekan (batalkan)", "실수로 눌렀어요 (수락 취소)")}</B>
+        </>,
         <>
           {t("Sampai di lokasi jemput:", "픽업 장소에 도착하면")} <B tone="blue">{t("Saya sudah tiba", "도착했어요")}</B>
         </>,
@@ -417,12 +425,12 @@ function faq(t: T): ManualFaq[] {
     },
     {
       icon: "🔑",
-      q: t("Tidak bisa masuk dengan Google", "구글 로그인이 안 돼요"),
+      q: t("Link tidak bisa dibuka", "링크가 열리지 않아요"),
       a: (
         <p>
           {t(
-            "Link dibuka di dalam WhatsApp/KakaoTalk. Buka di browser biasa (Chrome / Safari), lalu coba lagi.",
-            "왓츠앱·카톡 안의 화면에서 열려서 그렇습니다. Chrome·Safari로 다시 열어 주세요.",
+            "Jika muncul “Tautan ini sudah tidak berlaku”, minta link baru ke Bapak/Ibu. Jika halaman aneh di dalam WhatsApp, buka di Chrome / Safari.",
+            "\"더 이상 쓸 수 없는 링크\"가 나오면 사장님께 새 링크를 받으세요. 왓츠앱 안에서 이상하게 보이면 Chrome·Safari로 여세요.",
           )}
         </p>
       ),
